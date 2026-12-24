@@ -1,6 +1,7 @@
 export type TournamentFormat = "wsdc" | "bp" | "apd" | "sinhala_custom";
 export type TournamentLanguage = "en" | "si" | "ta";
 export type TournamentCreateStatus = "draft" | "open";
+export type TournamentManageStatus = "draft" | "open" | "live";
 
 export interface TournamentRow {
   id: string;
@@ -12,6 +13,45 @@ export interface TournamentRow {
   rounds_count: number;
   status: string;
   invite_code: string | null;
+  created_at: string;
+}
+
+export interface TeamRow {
+  id: string;
+  tournament_id: string;
+  name: string;
+  institution: string | null;
+  created_by: string | null;
+  created_at: string;
+}
+
+export interface AdjudicatorRow {
+  id: string;
+  tournament_id: string;
+  name: string;
+  institution: string | null;
+  user_id: string | null;
+  created_at: string;
+}
+
+export interface RoundRow {
+  id: string;
+  tournament_id: string;
+  round_number: number;
+  motion: string | null;
+  infoslide: string | null;
+  status: string | null;
+  created_at: string;
+}
+
+export interface MatchRow {
+  id: string;
+  tournament_id: string;
+  round_id: string;
+  room_name: string;
+  gov_team_id: string | null;
+  opp_team_id: string | null;
+  chair_adjudicator_id: string | null;
   created_at: string;
 }
 
@@ -80,10 +120,24 @@ export const CREATE_STATUS_OPTIONS: readonly StatusOption[] = [
   },
 ] as const;
 
+export const MANAGE_STATUS_OPTIONS: readonly {
+  value: TournamentManageStatus;
+  label: string;
+}[] = [
+  { value: "draft", label: "Draft" },
+  { value: "open", label: "Open" },
+  { value: "live", label: "Live" },
+] as const;
+
+const TWO_TEAM_FORMATS = new Set<string>(["wsdc", "apd", "sinhala_custom"]);
+
 const VALID_FORMATS = new Set<string>(FORMAT_OPTIONS.map((o) => o.value));
 const VALID_LANGUAGES = new Set<string>(LANGUAGE_OPTIONS.map((o) => o.value));
 const VALID_CREATE_STATUSES = new Set<string>(
   CREATE_STATUS_OPTIONS.map((o) => o.value)
+);
+const VALID_MANAGE_STATUSES = new Set<string>(
+  MANAGE_STATUS_OPTIONS.map((o) => o.value)
 );
 const OPEN_LIVE_STATUSES = new Set([
   "open",
@@ -96,6 +150,10 @@ export function isValidFormat(value: string): value is TournamentFormat {
   return VALID_FORMATS.has(value);
 }
 
+export function isTwoTeamFormat(format: string): boolean {
+  return TWO_TEAM_FORMATS.has(format.trim().toLowerCase());
+}
+
 export function isValidLanguage(value: string): value is TournamentLanguage {
   return VALID_LANGUAGES.has(value);
 }
@@ -104,6 +162,12 @@ export function isValidCreateStatus(
   value: string
 ): value is TournamentCreateStatus {
   return VALID_CREATE_STATUSES.has(value);
+}
+
+export function isValidManageStatus(
+  value: string
+): value is TournamentManageStatus {
+  return VALID_MANAGE_STATUSES.has(value);
 }
 
 export function isOpenOrLiveStatus(status: string): boolean {

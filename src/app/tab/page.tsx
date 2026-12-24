@@ -22,7 +22,10 @@ function TournamentCard({ tournament }: { tournament: TournamentRow }) {
   const inviteCode = tournament.invite_code?.trim();
 
   return (
-    <article className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+    <Link
+      href={`/tab/${tournament.id}`}
+      className="block rounded-2xl border border-slate-200 bg-white p-4 shadow-xs transition-colors hover:border-slate-400 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-950"
+    >
       <div className="flex flex-wrap items-start justify-between gap-2">
         <h3 className="min-w-0 flex-1 break-words text-base font-bold leading-snug text-slate-950">
           {tournament.name}
@@ -46,17 +49,20 @@ function TournamentCard({ tournament }: { tournament: TournamentRow }) {
         </span>
       </div>
 
-      <div className="mt-3 flex items-center justify-between gap-2 border-t border-slate-100 pt-3 text-xs">
-        <span className="font-medium text-slate-600">Invite code</span>
-        {inviteCode ? (
-          <code className="rounded-md border border-slate-200 bg-slate-50 px-2 py-1 font-mono text-xs font-bold tracking-wider text-slate-950">
-            {inviteCode}
-          </code>
-        ) : (
-          <span className="text-slate-500">Pending</span>
-        )}
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3 text-xs">
+        <div className="flex items-center gap-2">
+          <span className="font-medium text-slate-600">Invite code</span>
+          {inviteCode ? (
+            <code className="rounded-md border border-slate-200 bg-slate-50 px-2 py-1 font-mono text-xs font-bold tracking-wider text-slate-950">
+              {inviteCode}
+            </code>
+          ) : (
+            <span className="text-slate-500">Pending</span>
+          )}
+        </div>
+        <span className="font-semibold text-slate-900">Open →</span>
       </div>
-    </article>
+    </Link>
   );
 }
 
