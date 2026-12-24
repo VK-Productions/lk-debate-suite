@@ -7,9 +7,13 @@ export async function updateSession(request: NextRequest) {
     request,
   });
 
+  const isProtectedRoute =
+    request.nextUrl.pathname.startsWith("/profile") ||
+    request.nextUrl.pathname.startsWith("/tab/new");
+
   const { url, anonKey, isConfigured } = getSupabaseEnv();
   if (!isConfigured) {
-    if (request.nextUrl.pathname.startsWith("/profile")) {
+    if (isProtectedRoute) {
       const loginUrl = request.nextUrl.clone();
       loginUrl.pathname = "/login";
       return NextResponse.redirect(loginUrl);
@@ -43,7 +47,7 @@ export async function updateSession(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (!user && request.nextUrl.pathname.startsWith("/profile")) {
+  if (!user && isProtectedRoute) {
     const loginUrl = request.nextUrl.clone();
     loginUrl.pathname = "/login";
     return NextResponse.redirect(loginUrl);
